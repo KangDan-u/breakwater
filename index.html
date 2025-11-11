@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Breakwater · Tonight</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--sea-foam:#9ECFBF;--bottle:#2E6F64;--mist:#F2F7F6;--sand:#E9DCCB;--stone:#475B56}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--mist);color:var(--stone)}
+.header{padding:24px 16px;text-align:center}
+.badge{display:inline-block;background:var(--bottle);color:white;border-radius:999px;padding:6px 12px;font-weight:600}
+.card{max-width:720px;margin:16px auto;background:white;border-radius:16px;padding:20px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+h1{margin:8px 0 4px 0;color:var(--stone)} h2{margin:0 0 8px 0;color:var(--bottle)}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:1fr 1fr}}
+.item{background:var(--mist);border-radius:12px;padding:12px}
+.small{color:#556;font-size:0.9rem}
+footer{max-width:720px;margin:24px auto;text-align:center;color:#556}
+.button{background:var(--bottle);color:white;border:none;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
+.button.secondary{background:var(--sea-foam);color:#083c35}
+hr{border:none;border-top:1px solid #dde5e3;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="badge">Breakwater · 방파제 · Yeongdo</div>
+  <h1>Live Hours & Tonight’s Features</h1>
+  <div class="small">Updated: <span id="updated"></span></div>
+</div>
+<div class="card">
+  <h2>Hours</h2>
+  <div id="hours" class="grid"></div>
+  <hr/>
+  <h2>Tonight’s Features</h2>
+  <div id="features" class="grid"></div>
+  <hr/>
+  <button class="button" onclick="save()">Save Changes</button>
+  <button class="button secondary" style="margin-left:8px" onclick="reset()">Reset</button>
+  <div class="small" style="margin-top:8px">Tip: Edit inline, then press Save. Upload both <b>index.html</b> and <b>features.json</b> to your host.</div>
+</div>
+<footer>Fri–Sat Walk-ins · Standing Ledge (+6) · Sun close 20:00</footer>
+<script>
+let original;
+async function load(){
+  const res = await fetch('features.json?'+Date.now());
+  original = await res.json(); render(original);
+}
+function render(data){
+  document.getElementById('updated').textContent = new Date().toLocaleString();
+  const hours = document.getElementById('hours'); hours.innerHTML='';
+  for(const row of data.hours){ const d=document.createElement('div'); d.className='item'; d.contentEditable=true; d.textContent=row; hours.appendChild(d); }
+  const features = document.getElementById('features'); features.innerHTML='';
+  for(const row of data.features){ const d=document.createElement('div'); d.className='item'; d.contentEditable=true; d.textContent=row; features.appendChild(d); }
+}
+function collect(){
+  return {
+    hours: Array.from(document.querySelectorAll('#hours .item')).map(x=>x.textContent.trim()),
+    features: Array.from(document.querySelectorAll('#features .item')).map(x=>x.textContent.trim())
+  };
+}
+function save(){
+  const payload = JSON.stringify(collect(), null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([payload], {type:'application/json'}));
+  a.download = 'features.json'; a.click();
+}
+function reset(){ render(original); }
+load();
+</script>
+</body>
+</html>
